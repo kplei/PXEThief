@@ -223,7 +223,10 @@ def get_variable_file_path(tftp_server):
         dhcp_options = packet[1][DHCP].options
     
         #Does the received packet contain DHCP Option 243? DHCP option 243 is used by SCCM to send the variable file location
-        option_number, variables_file = next(opt for opt in dhcp_options if isinstance(opt, tuple) and opt[0] == 243) 
+        #option_number, variables_file = next(opt for opt in dhcp_options if isinstance(opt, tuple) and opt[0] == 243) 
+        option_number, variables_file = next(opt for opt in dhcp_options if isinstance(opt, tuple) and opt[0] in (243, 252))
+            if isinstance(variables_file, bytes):
+                variables_file = variables_file.decode("ascii", errors="replace").rstrip("\x00")
         if variables_file:
             packet_type = variables_file[0] #First byte of the option data determines the type of data that follows
             data_length = variables_file[1] #Second byte of the option data is the length of data that follows
